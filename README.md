@@ -38,7 +38,7 @@ Neste repositório, o WeMos D1 publica o JSON diretamente no broker via Wi-Fi. A
 | Conexão Wi-Fi, sincronização NTP e publicação MQTT (JSON, TLS opcional) | ✅ Implementado (firmware) |
 | Seleção do ponto de coleta (`ponto_id`) via MQTT | ✅ Implementado |
 | Região escolhida pelo usuário (substitui o GPS) | ✅ Implementado (firmware) |
-| Regras no Node-RED (validação, OpenWeather, alerta Telegram) | ⏳ Previsto |
+| Regras no Node-RED (validação, OpenWeather, alerta Telegram) | ⏳ Em andamento |
 | Armazenamento no InfluxDB Cloud | ⏳ Previsto |
 | Dashboards no Grafana | ⏳ Previsto |
 

@@ -38,11 +38,12 @@ const int HISTORY_SIZE = 3;
 // ---------------------------------------------------------------------------
 // MQTT
 // ---------------------------------------------------------------------------
-const char* MQTT_TOPIC_DATA = "robo/jackal/solo/umidade";   // telemetria (JSON)
-const char* MQTT_TOPIC_STATUS = "robo/jackal/solo/status";  // "online"/"offline" (retido)
-const char* MQTT_TOPIC_POINT = "robo/jackal/solo/ponto";    // assinatura: define o ponto_id atual
-const char* MQTT_TOPIC_REGION = "robo/jackal/solo/regiao";  // assinatura (retida): região escolhida pelo usuário
+const char* MQTT_TOPIC_DATA   = "hydro-sense/solo/umidade"; // telemetria (JSON)
+const char* MQTT_TOPIC_STATUS = "hydro-sense/solo/status";  // "online"/"offline" (retido)
+const char* MQTT_TOPIC_POINT  = "hydro-sense/solo/ponto";   // assinatura: define o ponto_id atual
+const char* MQTT_TOPIC_REGION = "hydro-sense/solo/regiao";  // assinatura (retida): região escolhida
 const unsigned long MQTT_RETRY_MS = 5000;
+
 
 // ---------------------------------------------------------------------------
 // Estado

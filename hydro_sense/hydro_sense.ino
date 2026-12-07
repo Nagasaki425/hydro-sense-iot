@@ -23,16 +23,17 @@
 const int SOIL_SENSOR_PIN = A0;
 
 // Calibração manual em dois pontos (YL-38 / sonda resistiva)
-const int DRY_SOIL_VALUE = 573;  // 0% de umidade (sonda seca ao ar)
-const int WET_SOIL_VALUE = 341;  // 100% de umidade (sonda em solo saturado/água)
+const int DRY_SOIL_VALUE = 181;  // 0% de umidade (sonda seca ao ar)
+const int WET_SOIL_VALUE = 76;  // 100% de umidade (sonda em solo saturado/água)
 static_assert(DRY_SOIL_VALUE != WET_SOIL_VALUE,
               "DRY_SOIL_VALUE e WET_SOIL_VALUE devem ser diferentes");
 
 // ---------------------------------------------------------------------------
-// Amostragem e filtragem
+// Amostragem e filtragem (ciclo completo de 5 amostras a cada 30 s)
 // ---------------------------------------------------------------------------
 const int NUM_SAMPLES = 5;
-const unsigned long SAMPLE_INTERVAL_MS = 400;  // 400 ms * 5 amostras = 2 s por média
+const unsigned long CYCLE_INTERVAL_MS = 15000UL;  // 30 s entre cada ciclo completo
+const unsigned long SAMPLE_INTERVAL_MS = 400UL;   // 400 ms entre cada uma das 5 amostras
 const int HISTORY_SIZE = 3;
 
 // ---------------------------------------------------------------------------
@@ -44,11 +45,12 @@ const char* MQTT_TOPIC_POINT  = "hydro-sense/solo/ponto";   // assinatura: defin
 const char* MQTT_TOPIC_REGION = "hydro-sense/solo/regiao";  // assinatura (retida): região escolhida
 const unsigned long MQTT_RETRY_MS = 5000;
 
-
 // ---------------------------------------------------------------------------
 // Estado
 // ---------------------------------------------------------------------------
-unsigned long previousMillis = 0;
+bool samplingInProgress = false;
+unsigned long lastCycleMillis = 0;
+unsigned long lastSampleMillis = 0;
 int sampleCount = 0;
 float moistureSum = 0.0;
 long rawSum = 0;
@@ -58,7 +60,7 @@ int historyIndex = 0;
 int recordedAverages = 0;
 
 char pointId[8] = "P01";                 // pode ser alterado publicando em MQTT_TOPIC_POINT
-char regionId[24] = "nao-definida";      // definido publicando (retido) em MQTT_TOPIC_REGION
+char regionId[24] = "sao-paulo-sp";      // definido publicando (retido) em MQTT_TOPIC_REGION
 
 WiFiClient plainClient;
 BearSSL::WiFiClientSecure secureClient;
@@ -218,6 +220,9 @@ void setup() {
   mqtt.setCallback(onMqttMessage);
   mqtt.setBufferSize(256);
   mqtt.setSocketTimeout(5);
+
+  // Dispara o primeiro ciclo logo após o boot e mantém intervalos de 30 s
+  lastCycleMillis = millis() - CYCLE_INTERVAL_MS;
 }
 
 void loop() {
@@ -225,8 +230,17 @@ void loop() {
 
   unsigned long currentMillis = millis();
 
-  if (currentMillis - previousMillis >= SAMPLE_INTERVAL_MS) {
-    previousMillis = currentMillis;
+  if (!samplingInProgress && (currentMillis - lastCycleMillis >= CYCLE_INTERVAL_MS)) {
+    lastCycleMillis = currentMillis;
+    samplingInProgress = true;
+    sampleCount = 0;
+    moistureSum = 0.0;
+    rawSum = 0;
+    lastSampleMillis = currentMillis - SAMPLE_INTERVAL_MS;
+  }
+
+  if (samplingInProgress && (currentMillis - lastSampleMillis >= SAMPLE_INTERVAL_MS)) {
+    lastSampleMillis = currentMillis;
 
     int rawReading = 0;
     float currentMoisture = readSoilMoisturePercentage(rawReading);
@@ -236,6 +250,8 @@ void loop() {
     sampleCount++;
 
     if (sampleCount >= NUM_SAMPLES) {
+      samplingInProgress = false;
+
       float currentAverage = moistureSum / NUM_SAMPLES;
       int rawAverage = (int)(rawSum / NUM_SAMPLES);
       float maxAverage = 0.0;

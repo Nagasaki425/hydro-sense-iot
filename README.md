@@ -167,3 +167,9 @@ Ajuste os limites de leitura analógica em `hydro_sense.ino`:
 3. Faça login, adicione o **InfluxDB** como *Data Source* apontando para `https://SUA_REGIAO.influxdata.com` (ou instância local), informe organização, bucket e token e configure os painéis de umidade atual e série temporal.
 
 ---
+
+### 📊 Dashboards
+
+![Dashboard1](images/dashb1.jpeg)
+
+![Dashboard2](images/dashb2.jpeg)

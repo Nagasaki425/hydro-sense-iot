@@ -100,7 +100,7 @@ Chaves e senhas ficam fora do repositório (`secrets.h`). Em TLS, o firmware nã
 
 ![Dashboard1](images\dashb1.jpeg)
 
-![Dashboard2](images\dashb2.jpeg
+![Dashboard2](images\dashb2.jpeg)
 
 ---
 
@@ -199,4 +199,4 @@ Keys and passwords stay out of the repository (`secrets.h`). With TLS, the firmw
 
 ![Dashboard1](images\dashb1.jpeg)
 
-![Dashboard2](images\dashb2.jpeg
+![Dashboard2](images\dashb2.jpeg)

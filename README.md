@@ -38,9 +38,9 @@ Neste repositório, o WeMos D1 publica o JSON diretamente no broker via Wi-Fi. A
 | Conexão Wi-Fi, sincronização NTP e publicação MQTT (JSON, TLS opcional) | ✅ Implementado (firmware) |
 | Seleção do ponto de coleta (`ponto_id`) via MQTT | ✅ Implementado |
 | Região escolhida pelo usuário (substitui o GPS) | ✅ Implementado (firmware) |
-| Regras no Node-RED (validação, OpenWeather, alerta Telegram) | ⏳ Em andamento |
-| Armazenamento no InfluxDB Cloud | ⏳ Previsto |
-| Dashboards no Grafana | ⏳ Previsto |
+| Regras no Node-RED (validação, OpenWeather, alerta Telegram) | ✅ Implementado |
+| Armazenamento no InfluxDB Cloud | ✅ Implementado |
+| Dashboards no Grafana | ✅ Implementado |
 
 ### 📡 Formato dos dados
 
@@ -96,6 +96,12 @@ Anote o valor `Raw(med)` no Monitor Serial em cada condição.
 
 Chaves e senhas ficam fora do repositório (`secrets.h`). Em TLS, o firmware não valida o certificado do broker (`setInsecure()`), aceitável no protótipo; para produção, configure âncoras de confiança.
 
+### 📊 Dashboards
+
+![Dashboard1](C:\Users\lucas\Downloads\dashb1)
+
+![Dashboard2](C:\Users\lucas\Downloads\dashb2)
+
 ---
 
 ## English
@@ -131,9 +137,9 @@ In this repository the WeMos D1 publishes JSON straight to the broker over Wi-Fi
 | Wi-Fi, NTP sync and MQTT publishing (JSON, optional TLS) | ✅ Done (firmware) |
 | Collection point selection (`ponto_id`) via MQTT | ✅ Done |
 | User-selected region (replaces GPS) | ✅ Done (firmware) |
-| Node-RED rules (validation, OpenWeather, Telegram alert) | ⏳ Planned |
-| InfluxDB Cloud storage | ⏳ Planned |
-| Grafana dashboards | ⏳ Planned |
+| Node-RED rules (validation, OpenWeather, Telegram alert) | ✅ Done |
+| InfluxDB Cloud storage | ✅ Done |
+| Grafana dashboards | ✅ Done |
 
 ### 📡 Data format
 

@@ -74,33 +74,98 @@ Tópico de telemetria: `robo/jackal/solo/umidade`
 
 ### 🚀 Como usar
 
-1. Clone o repositório:
-   ```bash
-   git clone https://github.com/Nagasaki425/hydro-sense-iot.git
+#### 1. Clonar o repositório e preparar o `secrets.h` no terminal
+
+```bash
+git clone https://github.com/Nagasaki425/hydro-sense-iot.git
+cd hydro-sense-iot/hydro_sense
+cp secrets.h.example secrets.h
+```
+
+Edite o arquivo `secrets.h` (já ignorado pelo `.gitignore`) com os valores do seu ambiente:
+
+```cpp
+#define WIFI_SSID "SEU_WIFI_SSID"
+#define WIFI_PASSWORD "SUA_SENHA_WIFI"
+
+#define MQTT_SERVER "SEU_BROKER_MQTT.exemplo.com"
+#define MQTT_PORT 8883
+#define MQTT_USER "SEU_USUARIO_MQTT"
+#define MQTT_PASSWORD "SUA_SENHA_MQTT"
+```
+
+#### 2. Configurar a Arduino IDE e gravar no WeMos D1
+
+1. Abra a Arduino IDE, acesse **Arquivo > Preferências** e adicione a URL de placas ESP8266 em *URLs adicionais para Gerenciadores de Placas*:
+   ```text
+   https://arduino.esp8266.com/stable/package_esp8266com_index.json
    ```
-2. Na Arduino IDE, instale o pacote de placa **esp8266** e a biblioteca **PubSubClient**.
-3. Entre em `hydro_sense/`, copie `secrets.h.example` para `secrets.h` e preencha Wi-Fi e credenciais do broker. O `secrets.h` está no `.gitignore`.
-4. Selecione a placa **LOLIN(WEMOS) D1 R2 & mini**, compile e faça o upload.
-5. Abra o Monitor Serial a 115200 baud.
+2. Vá em **Ferramentas > Placa > Gerenciador de Placas**, instale **esp8266**, e em **Ferramentas > Gerenciar Bibliotecas** instale **PubSubClient**.
+3. Abra `hydro_sense/hydro_sense.ino`.
+4. Em **Ferramentas > Placa**, selecione **LOLIN(WEMOS) D1 R2 & mini** e a porta serial correspondente.
+5. Compile (**Verificar**) e envie (**Carregar**) o código para a placa.
+6. Abra o **Monitor Serial** configurando a taxa para **115200 baud** e confirme a conexão Wi-Fi, o IP local e a publicação via MQTT.
+
+---
 
 ### 🎯 Calibração
 
-Ajuste em `hydro_sense.ino`:
+Ajuste os limites de leitura analógica em `hydro_sense.ino`:
 
-* `DRY_SOIL_VALUE`: leitura bruta com a sonda seca ao ar (0%).
-* `WET_SOIL_VALUE`: leitura bruta com a sonda em solo saturado (100%).
+* `DRY_SOIL_VALUE`: valor bruto com a sonda seca ao ar livre (`0%` de umidade).
+* `WET_SOIL_VALUE`: valor bruto com a sonda em solo saturado de água (`100%` de umidade).
 
-Anote o valor `Raw(med)` no Monitor Serial em cada condição.
+1. Observe o valor `Raw(med)` no **Monitor Serial** em cada condição e anote as médias estáveis.
+2. Atualize as constantes no código, recompile e faça novo upload.
+3. Confirme que as leituras percentuais no Monitor Serial correspondem a `0%` no ar e `100%` no solo saturado.
+
+---
 
 ### 🔒 Segurança
 
-Chaves e senhas ficam fora do repositório (`secrets.h`). Em TLS, o firmware não valida o certificado do broker (`setInsecure()`), aceitável no protótipo; para produção, configure âncoras de confiança.
+* Credenciais, chaves e tokens ficam isolados em `secrets.h` ou variáveis de ambiente, fora do controle de versão.
+* Em conexões TLS, o firmware utiliza `setInsecure()` para dispensar a validação de cadeia de certificados no protótipo; para produção, configure certificados e âncoras de confiança adequados.
 
-### 📊 Dashboards
+---
 
-![Dashboard1](images/dashb1.jpeg)
+### 🔀 Node-RED
 
-![Dashboard2](images/dashb2.jpeg)
+1. Exporte as variáveis de ambiente necessárias antes de iniciar o Node-RED:
+
+   ```bash
+   export OPENWEATHER_API_KEY="SUA_CHAVE_OPENWEATHER"
+   export TELEGRAM_BOT_TOKEN="SEU_TOKEN_TELEGRAM"
+   export TELEGRAM_CHAT_ID="SEU_CHAT_ID_TELEGRAM"
+   export INFLUXDB_TOKEN="SEU_TOKEN_INFLUXDB"
+   export MQTT_URL="mqtts://SEU_BROKER_MQTT.exemplo.com:8883"
+   ```
+
+2. Inicie o Node-RED no terminal:
+
+   ```bash
+   node-red
+   ```
+
+3. Acesse `http://localhost:1880` no navegador, abra o menu superior direito (**Importar**) e carregue o arquivo `flows.json` do repositório.
+4. Revise os nós de MQTT, InfluxDB, OpenWeather e Telegram, ajuste credenciais e variáveis se necessário e clique em **Deploy**.
+
+---
+
+### 📊 Grafana
+
+1. Suba o container do Grafana via Docker mapeando a porta `3000`:
+
+   ```bash
+   docker run -d \
+     --name grafana \
+     -p 3000:3000 \
+     -e GF_SECURITY_ADMIN_USER="admin" \
+     -e GF_SECURITY_ADMIN_PASSWORD="SUA_SENHA_GRAFANA" \
+     grafana/grafana:latest
+   ```
+
+2. Verifique se o container está ativo com `docker ps` e acesse `http://localhost:3000`.
+3. Faça login, adicione o **InfluxDB** como *Data Source* apontando para `https://SUA_REGIAO.influxdata.com` (ou instância local), informe organização, bucket e token e configure os painéis de umidade atual e série temporal.
 
 ---
 

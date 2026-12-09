@@ -98,9 +98,9 @@ Chaves e senhas ficam fora do repositório (`secrets.h`). Em TLS, o firmware nã
 
 ### 📊 Dashboards
 
-![Dashboard1](C:\Users\lucas\Downloads\dashb1)
+![Dashboard1](images\dashb1.jpeg)
 
-![Dashboard2](C:\Users\lucas\Downloads\dashb2)
+![Dashboard2](images\dashb2.jpeg
 
 ---
 
@@ -194,3 +194,9 @@ Note the `Raw(med)` value in the Serial Monitor under each condition.
 ### 🔒 Security
 
 Keys and passwords stay out of the repository (`secrets.h`). With TLS, the firmware does not validate the broker certificate (`setInsecure()`), acceptable for a prototype; configure trust anchors for production.
+
+### 📊 Dashboards
+
+![Dashboard1](images\dashb1.jpeg)
+
+![Dashboard2](images\dashb2.jpeg
